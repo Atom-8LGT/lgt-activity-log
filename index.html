@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LGT Activity Log</title>
+<meta name="theme-color" content="#1d2bd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LGT Activity">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#eceef6);--mut:light-dark(#5d6270,#9aa0b4);--line:light-dark(#e4e6ec,#262838);--soft:light-dark(#f4f5f8,#161827);--blue:#1d2bd8;--warn:light-dark(#a3420f,#ff9a6a);--ok:light-dark(#0f7a5c,#4fd1a5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+button,input{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+.mut{color:var(--mut)}.small{font-size:13px}.hide{display:none!important}
+.primary{background:var(--blue);color:#fff;border-color:transparent}
+.top{padding-top:env(safe-area-inset-top);background:var(--blue);color:#fff;border-bottom:1px solid rgba(255,255,255,.18)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand img{height:34px;width:auto;display:block}
+.brand h1{font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:.85;padding-left:10px;border-left:1px solid rgba(255,255,255,.35)}
+.top .who{font-size:13px;opacity:.85}@media(max-width:430px){.top .who{display:none}}
+.top button{min-height:38px;font-size:14px;padding:0 12px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
+.fun .in{text-align:center;padding:28px 22px 22px}
+.fun .big{font-family:Georgia,serif;font-weight:600;font-size:28px;line-height:1.15;text-wrap:balance}
+.fun .sub{color:var(--mut);margin:0}
+.fun .row{justify-content:center}
+.fun .badge{width:64px;height:64px;border-radius:50%;background:var(--blue);display:grid;place-items:center;margin:0 auto;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.fun .badge svg{width:30px;height:30px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px}
+.tog input{width:22px;height:22px;min-height:0}
+.now{background:var(--blue);color:#fff}
+.now .wrap{padding-block:18px 26px;display:grid;gap:16px}
+.lbl{font-size:13px;opacity:.85;font-weight:600}
+.act{font-family:Georgia,serif;font-weight:600;font-size:clamp(28px,7vw,42px);line-height:1.1;overflow-wrap:anywhere}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.16);margin-top:8px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.timer{font-weight:600;font-size:clamp(48px,13vw,72px);line-height:1;font-variant-numeric:tabular-nums}
+.say{display:flex;align-items:center;gap:16px}
+.mic{width:88px;height:88px;border-radius:50%;border:0;background:#fff;color:#1d2bd8;display:grid;place-items:center;flex:none;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:0}
+.mic svg{width:36px;height:36px}
+.mic.on{background:#ffd9cc;color:#a3240f;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,255,255,.2)}}
+.heard{flex:1;font-size:17px}
+.typed{display:flex;gap:8px}
+.typed input{border-color:transparent;background:#fff;color:#14110f}
+.typed button{background:#0d0e18;color:#fff;border-color:transparent}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.quick button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3);font-size:14px;min-height:40px}
+.quick button.home{background:#fff;color:#1d2bd8}
+.band{padding:22px 0;border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.head h2{margin:0 auto 0 0}
+.line{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.miss{border:1px dashed var(--line);border-radius:12px;padding:14px;margin:14px 0;display:grid;gap:10px;background:var(--soft)}
+.miss .say{gap:12px}
+.miss .mic{width:60px;height:60px;background:var(--blue);color:#fff;box-shadow:none}
+.miss .mic svg{width:26px;height:26px}
+.miss .mic.on{background:#ffd9cc;color:#a3240f}
+.miss form{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:end}
+.miss label{display:grid;gap:2px;font-size:12px;color:var(--mut);font-weight:600}
+.miss input[type=time]{width:auto}
+@media(max-width:520px){.miss form{grid-template-columns:1fr 1fr}.miss form .full{grid-column:1/-1}}
+.seg{display:grid;grid-template-columns:76px 1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.seg .t{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.seg .d{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.seg .n{font-weight:600;overflow-wrap:anywhere}
+.seg .c{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.seg button{min-height:34px;font-size:13px;padding:0 10px;font-weight:500}
+.gap{padding:6px 0 6px 88px;font-size:13px;color:var(--warn);border-bottom:1px solid var(--line)}
+.ed{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
+.ed input[type=text]{flex:1 1 200px}.ed input[type=time]{width:auto}
+.bar{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar i{display:block;height:12px;border-radius:4px}
+.bar b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{border:1px solid var(--warn);border-radius:12px;padding:14px;margin:12px 0;display:grid;gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+.okmsg{color:var(--ok)}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .in{padding:20px;display:grid;gap:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<header class="top"><div class="wrap">
+  <div class="brand"><img src="logo.png" alt="Lloyd Gage &amp; Tool" onerror="this.remove()"><h1>Activity<br>Log</h1></div>
+  <span class="who" id="who"></span><button id="setBtn">Settings</button>
+</div></header>
+
+<section class="now" aria-live="polite"><div class="wrap">
+  <div><div class="lbl" id="nowLbl">Now</div><div class="act" id="nowAct">Not started</div><div id="nowMeta"></div></div>
+  <div class="timer" id="nowTimer">0:00:00</div>
+  <div class="say">
+    <button class="mic" id="mic" aria-label="Tap and say what you're starting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="heard" id="heard">Tap the mic and say what you're starting, like “Processing coolant orders”.</div>
+  </div>
+  <form class="typed" id="typed" autocomplete="off"><input id="typedIn" placeholder="Or type the activity" aria-label="Activity name" enterkeyhint="go"><button>Start</button></form>
+  <div class="quick" id="quick"></div>
+</div></section>
+
+<main class="wrap">
+  <div id="unsent"></div>
+  <section class="band">
+    <div class="head"><h2>Today</h2><button id="missToggle">+ Add a missed one</button></div>
+    <div class="miss hide" id="miss">
+      <div class="say">
+        <button class="mic" id="mic2" aria-label="Say a time and the activity you missed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <div id="heard2" class="small">Tap and say a time, then the activity: “At 9:15, processing coolant orders” or “From 10:30 to 11, quoting”.</div>
+      </div>
+      <form id="missForm" autocomplete="off">
+        <label>From<input type="time" name="a" required></label>
+        <label>To (optional)<input type="time" name="b"></label>
+        <label class="full">Activity<input type="text" name="n" required placeholder="What were you doing?"></label>
+        <button class="primary full">Add</button>
+      </form>
+    </div>
+    <div class="line" id="tl"></div><div class="legend" id="tlLeg"></div>
+    <div id="segs" style="margin-top:10px"></div>
+    <p class="mut" id="segsEmpty">Nothing logged yet. Your first activity starts the day.</p>
+  </section>
+  <section class="band">
+    <h2>Time by category</h2>
+    <div id="cats"></div>
+    <div class="row" style="margin-top:16px"><button class="primary" id="endBtn">End day and send</button><span class="small mut" id="sentMsg"></span></div>
+  </section>
+  <p class="small mut" style="padding:16px 0 32px" id="foot"></p>
+</main>
+
+<dialog id="sendDlg"><div class="in">
+  <h2>Send your day</h2>
+  <p class="mut" id="sendSum" style="margin:0"></p>
+  <button class="primary" id="sOne">Save to the team OneDrive folder</button>
+  <button id="sEmail">Email it</button>
+  <button id="sShare">Share the file (Outlook, Teams, OneDrive…)</button>
+  <button id="sCopy">Copy as text</button>
+  <p class="small mut" id="sMsg" style="margin:0"></p>
+  <div class="row"><button id="sDone">Done</button></div>
+</div></dialog>
+
+<dialog id="funDlg" class="fun"><div class="in">
+  <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M12 2v3"/></svg></div>
+  <div class="big" id="funBig"></div>
+  <p class="sub" id="funSub"></p>
+  <div class="row" id="funBtns"></div>
+</div></dialog>
+
+<dialog id="setDlg"><div class="in">
+  <h2>Settings</h2>
+  <label class="f">Your name<input id="setName" autocomplete="name" placeholder="First and last name"></label>
+  <div id="oneBox" class="hide"><div class="row"><b>OneDrive:</b><span class="small" id="oneState"></span></div><div class="row" style="margin-top:8px"><button id="oneSign" class="primary">Sign in with your LGT account</button><button id="oneOut">Sign out</button></div></div>
+  <label class="tog"><input type="checkbox" id="setFun"> Fun messages and nudges</label>
+  <div class="row"><button id="setNotif">Also show them as phone notifications</button></div>
+  <label class="f" id="toWrap">Email logs to (backup)<input id="setTo" type="email" inputmode="email"></label>
+  <p class="small mut" style="margin:0" id="setInfo"></p>
+  <div class="row"><button class="primary" id="setSave">Save</button><button id="setAll">Export all my days</button><button id="setClose">Close</button></div>
+</div></dialog>
+
+<script src="msal-browser.min.js"></script>
+<script>
+{
+/* ================= ADMIN SETUP: fill these in before hosting ================= */
+const CONFIG={
+  clientId:'',      // Entra ID app registration "Application (client) ID"
+  tenantId:'',      // Entra ID "Directory (tenant) ID" for lloydgage.com
+  folderLink:'',    // Sharing link to the team OneDrive / SharePoint folder (people in LGT can edit)
+  emailTo:''        // Backup address, e.g. 'timestudy@lloydgage.com'
+};
+/* ============================================================================ */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtT=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const fmtDur=ms=>{const m=Math.max(0,Math.round(ms/60000));return m<60?m+' min':Math.floor(m/60)+' h '+pad(m%60)+' m'};
+const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
+const title=s=>s.replace(/\s+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Po|Pos|Rma|Vmi|Erp|Dtc)\b/g,w=>w.toUpperCase());
+const PAL=['#1d2bd8','#e0602f','#0f8a6b','#b8338a','#c99a06','#4f6d8f','#7a4ce0','#2c9ac9','#8a5a2b','#d14a63'];
+const FIXED={'Breaks':'#9aa0b4','Order Processing':'#1d2bd8','Quoting':'#e0602f','Purchasing':'#0f8a6b','Customer Calls':'#b8338a','Email':'#c99a06','Meetings':'#7a4ce0','Warehouse':'#8a5a2b','Vending & Tool Crib':'#2c9ac9','Travel & Customer Visits':'#d14a63','Returns & Credits':'#4f6d8f','Admin':'#6b7d2a','Other':'#5d6270'};
+const colorOf=c=>{if(FIXED[c])return FIXED[c];let h=0;for(const x of String(c))h=(h*31+x.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+
+/* ---- storage (this phone) ---- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const S={cfg:LS.get('atl-cfg',{name:'',to:'',device:Math.random().toString(36).slice(2,8)}),days:LS.get('atl-days',{}),acts:LS.get('atl-acts',{}),editing:null};
+if(!S.cfg.to&&CONFIG.emailTo)S.cfg.to=CONFIG.emailTo;
+LS.set('atl-cfg',S.cfg);
+const today=()=>S.days[dayKey()]||(S.days[dayKey()]={date:dayKey(),segments:[],endedAt:null,sentAt:null});
+const save=()=>{LS.set('atl-days',S.days);LS.set('atl-acts',S.acts)};
+
+/* ---- understanding what was said ---- */
+const END_RX=/\b(head(ing)?|go(ing)?) home\b|\bend (of )?(my |the )?day\b|\bclock(ing)? out\b|\bdone for the day\b|\bsign(ing)? off\b|\bcalling it a day\b|\bleaving for the day\b/;
+const RULES=[
+ ['Breaks',/\b(lunch|break|restroom|bathroom|coffee)\b/],
+ ['Order Processing',/\b(orders?|order entry|processing|backorders?|invoic\w*)\b/],
+ ['Quoting',/\b(quot\w*|pricing|price check|bids?)\b/],
+ ['Purchasing',/\b(purchas\w*|p\.?\s?o\.?s?|buying|vendor|supplier|expedit\w*)\b/],
+ ['Customer Calls',/\b(calls?|phone|calling|voicemail)\b/],
+ ['Email',/\b(e-?mails?|inbox|outlook)\b/],
+ ['Meetings',/\b(meeting|huddle|1 on 1|one on one|review|training)\b/],
+ ['Warehouse',/\b(pick\w*|pack\w*|ship\w*|receiv\w*|put ?away|inventory|cycle count|stock\w*)\b/],
+ ['Vending & Tool Crib',/\b(vending|crib|restock\w*|vmi|consign\w*|dtc|machine fill)\b/],
+ ['Travel & Customer Visits',/\b(driving|drive|travel\w*|visit\w*|on site|delivery|deliver\w*)\b/],
+ ['Returns & Credits',/\b(returns?|rma|credits?|warranty)\b/],
+ ['Admin',/\b(admin|filing|reports?|paperwork|spreadsheet|data entry)\b/]
+];
+function clean(raw){return raw.trim().replace(/[.!?,]+$/,'').replace(/^(ok(ay)?|um+|uh+|so|now|alright)\b[\s,]*/i,'').replace(/^(i'?m|i am|we'?re|i was|we were|was)\s+/i,'').replace(/^(now\s+)?(starting( on)?|start|started|switching to|switched to|working on|worked on|going to|went to|heading to|doing|did|back to)\s+/i,'').trim()}
+function categorize(text){const t=text.toLowerCase();for(const [c,rx] of RULES)if(rx.test(t))return c;return 'Other'}
+function resolve(raw){
+  const low=raw.toLowerCase().trim();
+  if(END_RX.test(low))return {kind:'end'};
+  const c=clean(raw);if(!c)return null;
+  let name=title(c).slice(0,60);
+  if(/^(lunch|lunch break|at lunch|eating lunch)$/i.test(c))name='Lunch';
+  else if(/^(break|on break|a break|coffee break|short break)$/i.test(c))name='Break';
+  const key=slug(name);
+  if(S.acts[key]){S.acts[key].n++;return {kind:'work',key,activity:S.acts[key].name,category:S.acts[key].category}}
+  const category=categorize(name);
+  S.acts[key]={name,category,n:1,first:Date.now()};
+  return {kind:'work',key,activity:name,category,isNew:true};
+}
+
+/* ---- spoken times: "at 9:15 …", "from 10:30 to 11 …", "9 15 …", "nine fifteen …" ---- */
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,'forty five':45,'forty-five':45,'oh five':5,'o five':5};
+function normTimes(t){
+  t=' '+t.toLowerCase()+' ';
+  t=t.replace(/\ba\.?\s?m\.?(?=\W)/g,'am').replace(/\bp\.?\s?m\.?(?=\W)/g,'pm').replace(/\bo'?clock\b/g,'').replace(/\bnoon\b/g,'12:00 pm').replace(/\bmidday\b/g,'12:00 pm');
+  t=t.replace(/\bhalf past (\w+)/g,(m,h)=>(NUMW[h]||h)+':30').replace(/\bquarter past (\w+)/g,(m,h)=>(NUMW[h]||h)+':15');
+  for(const [w,n] of Object.entries(NUMW).sort((a,b)=>b[0].length-a[0].length))t=t.replace(new RegExp('\\b'+w+'\\b','g'),String(n));
+  t=t.replace(/\b(\d{1,2})\s(\d{2})\b/g,'$1:$2').replace(/\b(1[0-2]|[1-9])\s(15|20|30|45|05)\b/g,'$1:$2');
+  return t.replace(/\s+/g,' ').trim();
+}
+const TIME='(\\d{1,2}:\\d{2}|\\d{3,4}|\\d{1,2})\\s*(am|pm)?';
+function hmOf(tok){if(tok.includes(':'))return tok.split(':').map(Number);if(tok.length>=3)return [+tok.slice(0,-2),+tok.slice(-2)];return [+tok,0]}
+function clockAt(dateStr,tok,ap,ref,after){
+  let [h,m]=hmOf(tok);if(h>23||m>59)return null;
+  const at=hh=>new Date(dateStr+'T'+pad(hh)+':'+pad(m)).getTime();
+  if(ap){h=h%12+(ap==='pm'?12:0);return at(h)}
+  if(h>12||h===0)return at(h);
+  const c=[at(h%12),at(h%12+12)];
+  if(after!=null){const f=c.filter(x=>x>after);return f.length?Math.min(...f):null}
+  const past=c.filter(x=>x<=ref);return past.length?Math.max(...past):Math.min(...c);
+}
+/* strict=true: the phrase must start with at/from/around (normal mic). false: a bare leading time is fine (missed-entry mic). */
+function parseTimed(raw,strict,dateStr,ref){
+  const t=normTimes(raw);
+  const re=new RegExp('^(?:(at|from|around|about|starting at|started at|between)\\s+)?'+TIME+'(?:\\s*(?:to|until|till|-|and|through)\\s*'+TIME+')?[\\s,]+(.+)$');
+  const m=t.match(re);if(!m)return null;
+  if(strict&&!m[1])return null;
+  if(!/[a-z]/.test(m[6]))return null;
+  const start=clockAt(dateStr,m[2],m[3]||null,ref);
+  if(start==null)return null;
+  let end=null;if(m[4]){end=clockAt(dateStr,m[4],m[5],ref,start);if(end==null)return null}
+  return {start,end,rest:m[6].replace(/^(i was|was|i did|we were|doing)\s+/,'')};
+}
+
+/* ---- the day model: segments run to the next start, unless an explicit end makes a gap ---- */
+function segEnd(d,i){const s=d.segments[i],nx=d.segments[i+1];if(nx)return s.end&&s.end<nx.start?s.end:nx.start;return s.end||d.endedAt||null}
+const openSeg=()=>{const d=today(),l=d.segments[d.segments.length-1];return l&&!d.endedAt&&!l.end?l:null};
+const catOf=s=>(S.acts[s.key]&&S.acts[s.key].category)||s.category||'Other';
+const newSeg=(start,r,raw,extra={})=>({id:Math.random().toString(36).slice(2,9),start,key:r.key,activity:r.activity,category:r.category,said:String(raw).slice(0,200),...extra});
+
+function addMissed(d,start,end,r,raw){
+  const now=Date.now();
+  if(start>now+60000)return 'That time hasn’t happened yet.';
+  if(end!=null&&end>now+60000)end=now;
+  const segs=d.segments;
+  const covering=t=>{let c=null;segs.forEach((s,i)=>{const e=segEnd(d,i);if(s.start<=t&&(e==null||t<e))c=s});return c};
+  const resume=end!=null?covering(end):null;
+  if(end!=null)d.segments=segs.filter(s=>!(s.start>=start&&s.start<end));
+  d.segments.push(newSeg(start,r,raw,{added:true}));
+  if(end!=null){
+    if(resume&&!d.segments.some(s=>Math.abs(s.start-end)<60000)){d.segments.push(newSeg(end,{key:resume.key,activity:resume.activity,category:resume.category},'(resumed)',{added:true,end:resume.end}))}
+    else if(!resume&&!d.segments.some(s=>s.start>=end&&s.start-end<60000)){d.segments[d.segments.length-1].end=end}
+  }
+  d.segments.sort((a,b)=>a.start-b.start);
+  if(d.endedAt&&d.endedAt<d.segments[d.segments.length-1].start)d.endedAt=null;
+  d.sentAt=null;return null;
+}
+
+/* ---- main actions ---- */
+function handle(raw,at,mode){
+  raw=String(raw||'').trim();if(!raw)return;
+  const out=mode==='miss'?$('#heard2'):$('#heard');
+  if(!S.cfg.name){openSettings('Add your name first, then try again.');return}
+  const d=today();
+  const tm=parseTimed(raw,mode!=='miss',d.date,Date.now());
+  if(mode==='miss'&&!tm){out.textContent='I need a time first. Try “At 9:15, processing coolant orders”.';return}
+  if(tm){
+    const r=resolve(tm.rest);if(!r||r.kind!=='work'){out.textContent='I heard the time but not the activity. Try again.';return}
+    const err=addMissed(d,tm.start,tm.end,r,raw);if(err){out.textContent=err;return}
+    save();render();
+    out.textContent='Added '+r.activity+' at '+fmtT(tm.start)+(tm.end?' until '+fmtT(tm.end):'')+'.';return;
+  }
+  const r=resolve(raw);
+  if(!r){out.textContent='Didn’t catch an activity. Try again.';return}
+  if(r.kind==='end'){
+    if(!d.segments.length){out.textContent='Nothing to end yet today.';return}
+    if(!d.endedAt)d.endedAt=at;d.sentAt=null;save();render();
+    out.textContent='Day ended at '+fmtT(d.endedAt)+'.';funOnEnd(d);autoSend(d);return;
+  }
+  const o=openSeg();
+  if(o&&o.key===r.key){out.textContent='Still on '+r.activity+'.';return}
+  const last=d.segments[d.segments.length-1];
+  if(last&&last.start>at){out.textContent='You have a later entry already. Use “Add a missed one” for earlier times.';return}
+  d.endedAt=null;d.sentAt=null;
+  d.segments.push(newSeg(at,r,raw));
+  save();render();funOnStart(d,r,at);
+  out.textContent='Started '+r.activity+' at '+fmtT(at)+(r.isNew?' · new, filed under '+r.category:'');
+}
+
+/* ---- rendering ---- */
+function tick(){const o=openSeg(),d=today();$('#nowTimer').textContent=o?clock(Date.now()-o.start):(d.segments.length&&d.endedAt?clock(d.endedAt-d.segments[0].start):'0:00:00')}
+function render(){
+  const d=today(),o=openSeg(),now=Date.now(),n=d.segments.length;
+  $('#who').textContent=S.cfg.name;
+  if(o){$('#nowLbl').textContent='Now · since '+fmtT(o.start);$('#nowAct').textContent=o.activity;$('#nowMeta').innerHTML=`<span class="chip"><i class="dot" style="background:${colorOf(catOf(o))}"></i>${esc(catOf(o))}</span>`}
+  else if(d.endedAt){$('#nowLbl').textContent='Day ended · total on the clock';$('#nowAct').textContent='Off since '+fmtT(d.endedAt);$('#nowMeta').innerHTML=''}
+  else{$('#nowLbl').textContent='Now';$('#nowAct').textContent=n?'Nothing running':'Not started';$('#nowMeta').innerHTML=''}
+  tick();
+  const seen=[];for(let i=n-1;i>=0&&seen.length<5;i--){const s=d.segments[i];if(!seen.includes(s.activity)&&(!o||s.key!==o.key)&&!['lunch','break'].includes(s.key))seen.push(s.activity)}
+  if(seen.length<5)Object.values(S.acts).sort((a,b)=>b.n-a.n).forEach(a=>{if(seen.length<5&&!seen.includes(a.name)&&a.category!=='Breaks'&&(!o||a.name!==o.activity))seen.push(a.name)});
+  $('#quick').innerHTML=seen.map(a=>`<button data-say="${esc(a)}">${esc(a)}</button>`).join('')+'<button data-say="Lunch">Lunch</button><button data-say="Break">Break</button><button class="home" data-say="Heading home">Heading home</button>';
+  $('#segsEmpty').classList.toggle('hide',n>0);
+  const first=n?d.segments[0].start:now,lastT=d.endedAt||Math.max(now,...d.segments.map((s,i)=>segEnd(d,i)||0)),span=Math.max(1,lastT-first);
+  let tl='',cur=first;
+  d.segments.forEach((s,i)=>{if(s.start>cur)tl+=`<span style="width:${(s.start-cur)/span*100}%"></span>`;const e=segEnd(d,i)||now;tl+=`<span style="width:${(e-s.start)/span*100}%;background:${colorOf(catOf(s))}"></span>`;cur=e});
+  $('#tl').innerHTML=tl;
+  $('#tlLeg').innerHTML=[...new Set(d.segments.map(catOf))].map(c=>`<span><i class="dot" style="background:${colorOf(c)}"></i>${esc(c)}</span>`).join('');
+  let html='';
+  for(let i=n-1;i>=0;i--){const s=d.segments[i],e=segEnd(d,i),nx=d.segments[i+1];
+    if(nx&&e&&nx.start-e>60000)html+=`<div class="gap">Not logged ${esc(fmtT(e))}–${esc(fmtT(nx.start))} (${esc(fmtDur(nx.start-e))})</div>`;
+    const ed=S.editing===s.id?`<form class="ed" data-id="${esc(s.id)}"><input type="text" name="n" value="${esc(s.activity)}" aria-label="Activity"><input type="time" name="t" value="${hm(s.start)}" aria-label="Start time"><button class="primary">Save</button><button type="button" data-del>Delete</button><button type="button" data-cancel>Cancel</button></form>`:'';
+    html+=`<div class="seg"><span class="t">${esc(fmtT(s.start))}</span><div><div class="n">${esc(s.activity)}</div><div class="c"><i class="dot" style="background:${colorOf(catOf(s))}"></i>${esc(catOf(s))}${e?'':' · running'}${s.said==='(resumed)'?' · resumed':s.added?' · added later':''}</div></div><div class="d">${esc(fmtDur((e||now)-s.start))}<br><button data-edit="${esc(s.id)}">Fix</button></div>${ed}</div>`}
+  $('#segs').innerHTML=html;
+  const t={};d.segments.forEach((s,i)=>{const c=catOf(s);t[c]=(t[c]||0)+((segEnd(d,i)||now)-s.start)});
+  const tot=Object.values(t).reduce((a,b)=>a+b,0)||1,max=Math.max(1,...Object.values(t));
+  $('#cats').innerHTML=Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([c,ms])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${ms/max*100}%;background:${colorOf(c)}"></i><b>${esc(fmtDur(ms))} · ${Math.round(ms/tot*100)}%</b></div>`).join('')||'<p class="mut">Totals appear once you start.</p>';
+  $('#endBtn').textContent=d.sentAt?'Send again':(d.endedAt?'Send my day':'End day and send');
+  $('#sentMsg').innerHTML=d.sentAt?`<span class="okmsg">Sent ${esc(d.sentVia||'')} at ${esc(fmtT(d.sentAt))}.</span>`:(d.endedAt&&n?(d.sendError?esc(d.sendError):'Ended, not sent yet.'):'');
+  $('#foot').textContent=ONE.on?'Your day is saved on this phone as you go and uploaded to the team OneDrive folder when you end the day.':'Everything is stored on this phone. Your day reaches the team when you send it.';
+  renderUnsent();
+}
+function renderUnsent(){
+  const old=Object.values(S.days).filter(d=>d.date<dayKey()&&!d.sentAt&&d.segments.length).sort((a,b)=>a.date<b.date?-1:1);
+  $('#unsent').innerHTML=old.map(d=>{const last=d.segments[d.segments.length-1];const def=hm(Math.max(last.start+60000,new Date(d.date+'T17:00').getTime()));
+    return `<div class="card" data-date="${esc(d.date)}"><div><b>${esc(new Date(d.date+'T12:00').toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'}))} wasn’t sent.</b> <span class="mut">Last: ${esc(last.activity)} at ${esc(fmtT(last.start))}.</span></div><div class="row">${d.endedAt||last.end?'':`<label class="small" style="display:flex;align-items:center;gap:8px">Ended at <input type="time" value="${def}" style="width:auto"></label>`}<button class="primary" data-sendold>Send it</button></div></div>`}).join('');
+}
+
+/* ---- events ---- */
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('button[data-say]');if(b)handle(b.dataset.say,Date.now())});
+$('#typed').addEventListener('submit',e=>{e.preventDefault();const v=$('#typedIn').value;$('#typedIn').value='';$('#typedIn').blur();handle(v,Date.now())});
+$('#missToggle').addEventListener('click',()=>{const m=$('#miss'),h=m.classList.toggle('hide');$('#missToggle').textContent=h?'+ Add a missed one':'Close';if(!h&&!$('#missForm').a.value)$('#missForm').a.value=hm(Date.now()-30*60000)});
+$('#missForm').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,d=today();
+  if(!S.cfg.name){openSettings('Add your name first.');return}
+  const a=new Date(d.date+'T'+f.a.value).getTime(),b=f.b.value?new Date(d.date+'T'+f.b.value).getTime():null;
+  if(isNaN(a)){f.a.focus();return}if(b!=null&&!(b>a)){$('#heard2').textContent='“To” has to be after “From”.';return}
+  const r=resolve(f.n.value);if(!r||r.kind!=='work'){f.n.focus();return}
+  const err=addMissed(d,a,b,r,f.n.value);if(err){$('#heard2').textContent=err;return}
+  save();render();$('#heard2').textContent='Added '+r.activity+' at '+fmtT(a)+(b?' until '+fmtT(b):'')+'.';f.n.value='';f.b.value='';
+});
+$('#endBtn').addEventListener('click',()=>{const d=today();if(!d.segments.length)return;if(!d.endedAt)d.endedAt=Date.now();save();render();autoSend(d,true)});
+$('#segs').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');if(ed){S.editing=S.editing===ed.dataset.edit?null:ed.dataset.edit;render();return}
+  if(e.target.closest('[data-cancel]')){S.editing=null;render();return}
+  if(e.target.closest('[data-del]')){const d=today(),id=e.target.closest('form').dataset.id;d.segments=d.segments.filter(s=>s.id!==id);if(!d.segments.length)d.endedAt=null;d.sentAt=null;S.editing=null;save();render()}
+});
+$('#segs').addEventListener('submit',e=>{
+  e.preventDefault();const d=today(),f=e.target,s=d.segments.find(x=>x.id===f.dataset.id);if(!s)return;
+  const t=new Date(d.date+'T'+f.t.value).getTime();if(!isNaN(t))s.start=t;
+  const nm=f.n.value.trim();if(nm&&nm!==s.activity){const r=resolve(nm);if(r&&r.kind==='work'){s.activity=r.activity;s.key=r.key;s.category=r.category}}
+  d.segments.sort((a,b)=>a.start-b.start);
+  if(d.endedAt&&d.endedAt<d.segments[d.segments.length-1].start)d.endedAt=null;
+  d.sentAt=null;S.editing=null;save();render();
+});
+$('#unsent').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sendold]');if(!b)return;const card=b.closest('[data-date]'),d=S.days[card.dataset.date];
+  const ti=card.querySelector('input[type=time]');const last=d.segments[d.segments.length-1];
+  if(ti&&!d.endedAt){const end=new Date(d.date+'T'+ti.value).getTime();if(!(end>last.start)){ti.focus();return}d.endedAt=end;save()}
+  if(!d.endedAt)d.endedAt=last.end||last.start;
+  autoSend(d,true);
+});
+
+/* ---- CSV ---- */
+function rowsOf(d){return d.segments.map((s,i)=>{const e=segEnd(d,i)||d.endedAt||Date.now();return {date:d.date,person:S.cfg.name,device:S.cfg.device,start:hm(s.start),end:hm(e),minutes:((e-s.start)/60000).toFixed(1),activity:s.activity,category:catOf(s),entry:s.said==='(resumed)'?'resumed':s.added?'added later':'live',said:s.said||''}})}
+const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const COLS=['date','person','device','start','end','minutes','activity','category','entry','said'];
+const csv=(rows,cols=COLS)=>[cols.join(',')].concat(rows.map(r=>cols.map(c=>q(r[c])).join(','))).join('\n');
+const fname=d=>'timelog_'+d.date+'_'+slug(S.cfg.name||'unknown')+'.csv';
+
+/* ---- OneDrive (Microsoft 365 sign-in, uploads straight to the shared folder) ---- */
+const ONE={on:!!(CONFIG.clientId&&CONFIG.tenantId&&CONFIG.folderLink&&window.msal),app:null,ready:null,acct:null};
+const SCOPES=['Files.ReadWrite.All'];
+if(ONE.on){
+  ONE.app=new msal.PublicClientApplication({auth:{clientId:CONFIG.clientId,authority:'https://login.microsoftonline.com/'+CONFIG.tenantId,redirectUri:location.origin+location.pathname,navigateToLoginRequestUrl:false},cache:{cacheLocation:'localStorage'}});
+  ONE.ready=ONE.app.initialize().then(()=>ONE.app.handleRedirectPromise()).then(res=>{
+    ONE.acct=(res&&res.account)||ONE.app.getAllAccounts()[0]||null;
+    if(ONE.acct&&!S.cfg.name&&ONE.acct.name){S.cfg.name=ONE.acct.name;LS.set('atl-cfg',S.cfg)}
+    render();retryPending();
+  }).catch(e=>{console.warn(e)});
+}
+async function token(interactive){
+  await ONE.ready;
+  if(!ONE.acct){if(interactive){await ONE.app.loginRedirect({scopes:SCOPES});}return null}
+  try{return (await ONE.app.acquireTokenSilent({scopes:SCOPES,account:ONE.acct})).accessToken}
+  catch(e){if(interactive){await ONE.app.acquireTokenRedirect({scopes:SCOPES,account:ONE.acct})}return null}
+}
+async function uploadDay(d,interactive){
+  if(!ONE.on)throw new Error('not set up');
+  const tk=await token(interactive);if(!tk)throw new Error('signin');
+  let tgt=LS.get('atl-folder',null);
+  if(!tgt||tgt.link!==CONFIG.folderLink){
+    const enc='u!'+btoa(unescape(encodeURIComponent(CONFIG.folderLink))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-');
+    const r=await fetch('https://graph.microsoft.com/v1.0/shares/'+enc+'/driveItem',{headers:{Authorization:'Bearer '+tk}});
+    if(!r.ok)throw new Error('folder '+r.status);
+    const it=await r.json();tgt={link:CONFIG.folderLink,drive:it.parentReference.driveId,id:it.id};LS.set('atl-folder',tgt);
+  }
+  const r=await fetch(`https://graph.microsoft.com/v1.0/drives/${encodeURIComponent(tgt.drive)}/items/${encodeURIComponent(tgt.id)}:/${encodeURIComponent(fname(d))}:/content`,{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'text/csv'},body:csv(rowsOf(d))});
+  if(!r.ok){if(r.status===404)LS.set('atl-folder',null);throw new Error('upload '+r.status)}
+  d.sentAt=Date.now();d.sentVia='to OneDrive';d.pending=false;d.sendError='';save();render();
+}
+async function autoSend(d,fromTap){
+  if(ONE.on){
+    d.pending=true;save();
+    try{await uploadDay(d,!!fromTap||!ONE.acct);return}
+    catch(e){
+      const m=String(e.message||e);
+      d.sendError=m==='signin'?'Waiting for sign-in, then it uploads.':navigator.onLine?'Upload failed ('+m+'). It will retry next time you open the app.':'No connection. It will upload when you’re back online.';
+      save();render();if(m==='signin')return;
+    }
+  }
+  if(fromTap||!ONE.on)openSend(d);
+}
+async function retryPending(){
+  if(!ONE.on||!ONE.acct)return;
+  for(const d of Object.values(S.days))if(d.pending||(d.endedAt&&!d.sentAt&&d.date<dayKey())){try{await uploadDay(d,false)}catch(e){}}
+}
+addEventListener('online',retryPending);
+
+/* ---- manual send options (backup) ---- */
+let sending=null;
+function openSend(d){
+  if($('#funDlg').open){$('#funDlg').addEventListener('close',()=>setTimeout(()=>openSend(d),300),{once:true});return}
+  sending=d;const rows=rowsOf(d),mins=rows.reduce((a,r)=>a+ +r.minutes,0);
+  $('#sendSum').textContent=`${new Date(d.date+'T12:00').toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}: ${rows.length} entries, ${fmtDur(mins*60000)} from ${rows[0].start} to ${rows[rows.length-1].end}.`;
+  $('#sOne').classList.toggle('hide',!ONE.on);
+  $('#sShare').classList.toggle('hide',!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.csv',{type:'text/csv'})]})));
+  $('#sMsg').textContent=d.sendError||(S.cfg.to?'Email opens your mail app addressed to '+S.cfg.to+'. Just tap send.':'');
+  if(!$('#sendDlg').open)$('#sendDlg').showModal();
+}
+function markSent(via){if(!sending)return;sending.sentAt=Date.now();sending.sentVia=via;sending.pending=false;save();render()}
+$('#sOne').addEventListener('click',async()=>{$('#sMsg').textContent='Uploading…';try{await uploadDay(sending,true);$('#sMsg').textContent='Saved to the team folder.'}catch(e){$('#sMsg').textContent=e.message==='signin'?'Opening Microsoft sign-in…':'Upload failed. Try Email instead.'}});
+$('#sEmail').addEventListener('click',()=>{
+  const d=sending,body='TIMELOG v1\n'+csv(rowsOf(d),['date','person','device','start','end','minutes','activity','category','entry'])+'\nEND TIMELOG';
+  location.href='mailto:'+encodeURIComponent(S.cfg.to||'')+'?subject='+encodeURIComponent('Time log - '+S.cfg.name+' - '+d.date)+'&body='+encodeURIComponent(body);
+  markSent('by email');$('#sMsg').textContent='Mail app opened. Make sure you tap send there.';
+});
+$('#sShare').addEventListener('click',async()=>{
+  const d=sending,f=new File([csv(rowsOf(d))],fname(d),{type:'text/csv'});
+  try{await navigator.share({files:[f],title:'Time log '+d.date});markSent('by share');$('#sMsg').textContent='Shared.'}catch(e){if(e.name!=='AbortError')$('#sMsg').textContent='Sharing didn’t work here. Try Email.'}
+});
+$('#sCopy').addEventListener('click',()=>{navigator.clipboard.writeText(csv(rowsOf(sending))).then(()=>{markSent('as text');$('#sMsg').textContent='Copied. Paste it into an email or Teams message.'},()=>$('#sMsg').textContent='Copy was blocked. Try Email.')});
+$('#sDone').addEventListener('click',()=>$('#sendDlg').close());
+
+/* ---- fun messages & nudges ---- */
+const FUN={
+  veryEarly:["Is it really late or really early? Either way, let’s go.","Before 5? The roosters are jealous."],
+  early:["Can’t sleep? Okay, let’s get this day started.","Up before the sun. The coffee isn’t even awake yet.","Early bird gets the coolant orders."],
+  weekend:["Working the weekend? We see you. Don’t stay too long.","Saturday shift? Somebody’s getting a gold star."],
+  monday:["Monday. Deep breath. We’ve got this.","New week, fresh start. Let’s go."],
+  friday:["It’s Friday. Let’s make it a good one.","Friday! Home stretch."],
+  lunch:["Enjoy lunch. The work will still be here, unfortunately.","Lunch: the most important meeting of the day."],
+  lunchLong:["Long lunch? No judgment. Just tell me when you’re back.","Still at lunch? Must be a good sandwich."],
+  long:["{h} of {act}. That’s commitment. Still on it?","Still on {act} after {h}? Just checking you didn’t forget to switch."],
+  h10:["Ten hours in. Your chair is filing a complaint.","Ten hours. That’s a full day and then some."],
+  h12:["You’ve been on for 12 hours. Time to get some rest.","Twelve hours! Your bed misses you."],
+  h14:["Fourteen hours?! Okay, legend. Go home."],
+  tequila:["I think it might be Tequila Time.","It’s after 6. Your couch called. It misses you."],
+  tequilaFri:["It’s Friday after 5. I think it might be Tequila Time."],
+  bye:["Nice work today. Now get out of here.","Clocked out. Go do something fun.","That’s a wrap. See you tomorrow."],
+  byeFri:["Have a great weekend!","Weekend mode: on. Nice work this week."]
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const hrsTxt=ms=>{const h=Math.floor(ms/3600000),m=Math.round(ms%3600000/60000);return h?(h+(h===1?' hour':' hours')+(m>=15?' '+m+' min':'')):m+' minutes'};
+const funQ=[];
+function fun(key,opt={}){
+  const d=today();d.fun=d.fun||{};
+  if(S.cfg.fun===false||d.fun[key])return;
+  if(!opt.force&&($('#funDlg').open||funQ.length))return;
+  d.fun[key]=Date.now();save();
+  let msg=pick(FUN[opt.set||key]);for(const [k,v] of Object.entries(opt.vars||{}))msg=msg.split('{'+k+'}').join(v);
+  funQ.push({msg,sub:opt.sub||'',btns:opt.btns||[['Got it',null]]});showFun();
+}
+function showFun(){
+  const dlg=$('#funDlg');if(dlg.open||!funQ.length)return;
+  if($('#sendDlg').open||$('#setDlg').open){setTimeout(showFun,1500);return}
+  const f=funQ.shift();
+  $('#funBig').textContent=f.msg;$('#funSub').textContent=f.sub;$('#funSub').classList.toggle('hide',!f.sub);
+  $('#funBtns').innerHTML='';
+  f.btns.forEach(([label,fn],i)=>{const b=document.createElement('button');b.textContent=label;if(i===0)b.className='primary';b.onclick=()=>{dlg.close();fn&&fn();setTimeout(showFun,400)};$('#funBtns').appendChild(b)});
+  dlg.showModal();
+  try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){navigator.serviceWorker.ready.then(r=>r.showNotification('LGT Activity Log',{body:f.msg,icon:'icon-192.png',tag:'atl-fun'})).catch(()=>{})}
+}
+const switchNow=()=>{$('#heard').textContent='Tap the mic and say what you’re on now.';$('#mic').focus()};
+const fixEarlier=()=>{const m=$('#miss');if(m.classList.contains('hide'))$('#missToggle').click();m.scrollIntoView({behavior:'smooth',block:'center'})};
+function funOnStart(d,r,at){
+  const t=new Date(at),h=t.getHours(),dow=t.getDay();
+  if(d.segments.length===1){
+    if(h<5)fun('veryEarly');else if(h<6)fun('early');
+    else if(dow===0||dow===6)fun('weekend');else if(dow===1)fun('monday');else if(dow===5)fun('friday');
+  }
+  if(r.key==='lunch')fun('lunch');
+}
+function funOnEnd(d){if($('#funDlg').open)$('#funDlg').close();funQ.length=0;const dow=new Date(d.endedAt).getDay();fun(dow===5?'byeFri':'bye',{force:true})}
+function funCheck(){
+  const d=today(),o=openSeg();if(!o||d.date!==dayKey())return;
+  const now=Date.now(),on=now-d.segments[0].start,t=new Date(),h=t.getHours(),dow=t.getDay();
+  const homeBtns=[['Heading home',()=>handle('Heading home',Date.now())],['Still working',null]];
+  if(on>=14*3600000)fun('h14',{btns:homeBtns});
+  else if(on>=12*3600000)fun('h12',{btns:homeBtns});
+  else if(on>=10*3600000)fun('h10');
+  if(dow===5&&h>=17)fun('tequilaFri',{btns:homeBtns});
+  else if(h>=18&&dow!==0&&dow!==6)fun('tequila',{btns:homeBtns});
+  const cur=now-o.start;
+  if(catOf(o)==='Breaks'){if(o.key==='lunch'&&cur>=75*60000)fun('lunchLong',{btns:[['I’m back',switchNow],['Still at lunch',null]]})}
+  else if(cur>=3*3600000)fun('long-'+o.id,{set:'long',vars:{h:hrsTxt(cur),act:o.activity},btns:[['Still on it',null],['I switched earlier',fixEarlier]]});
+}
+
+/* ---- settings ---- */
+function openSettings(note){
+  $('#setName').value=S.cfg.name;$('#setTo').value=S.cfg.to;$('#setFun').checked=S.cfg.fun!==false;
+  const np=('Notification' in window)?Notification.permission:'none';$('#setNotif').classList.toggle('hide',np==='none'||np==='granted');
+  $('#oneBox').classList.toggle('hide',!ONE.on);
+  if(ONE.on){$('#oneState').textContent=ONE.acct?'Connected as '+(ONE.acct.username||ONE.acct.name):'Not signed in';$('#oneSign').classList.toggle('hide',!!ONE.acct);$('#oneOut').classList.toggle('hide',!ONE.acct)}
+  $('#setInfo').textContent=note||(Object.keys(S.days).length+' days and '+Object.keys(S.acts).length+' activity names saved on this phone.');
+  if(!$('#setDlg').open)$('#setDlg').showModal();
+}
+$('#setBtn').addEventListener('click',()=>openSettings());
+$('#oneSign').addEventListener('click',()=>{S.cfg.name=$('#setName').value.trim()||S.cfg.name;LS.set('atl-cfg',S.cfg);token(true)});
+$('#oneOut').addEventListener('click',async()=>{await ONE.ready;const a=ONE.acct;ONE.acct=null;try{await ONE.app.clearCache({account:a})}catch(e){}openSettings('Signed out.');render()});
+$('#setNotif').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();$('#setInfo').textContent=r==='granted'?'Notifications on. They show when the app is open in the background.':'Notifications are off for this app.';$('#setNotif').classList.toggle('hide',r==='granted')}catch(e){}});
+$('#setSave').addEventListener('click',()=>{S.cfg.fun=$('#setFun').checked;S.cfg.name=$('#setName').value.trim();S.cfg.to=$('#setTo').value.trim();LS.set('atl-cfg',S.cfg);render();if(S.cfg.name)$('#setDlg').close();else $('#setName').focus()});
+$('#setClose').addEventListener('click',()=>$('#setDlg').close());
+$('#setAll').addEventListener('click',async()=>{
+  const rows=Object.values(S.days).sort((a,b)=>a.date<b.date?-1:1).flatMap(rowsOf),text=csv(rows),f=new File([text],'timelog_all_'+slug(S.cfg.name||'me')+'.csv',{type:'text/csv'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);$('#setInfo').textContent='All days copied as CSV.'}catch(e){$('#setInfo').textContent='Couldn’t export on this browser.'}
+});
+
+/* ---- voice: phone's built-in speech recognition ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=null;
+function listen(mode){
+  const btn=mode==='miss'?$('#mic2'):$('#mic'),out=mode==='miss'?$('#heard2'):$('#heard');
+  if(!SR){(mode==='miss'?$('#missForm').n:$('#typedIn')).focus();out.textContent='Tap the mic key on your keyboard and speak'+(mode==='miss'?', or fill in the times below.':'.');return}
+  if(listening){rec&&rec.stop();return}
+  const tapAt=Date.now();let heard='';
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{listening=mode;btn.classList.add('on');out.textContent=mode==='miss'?'Listening… say the time, then the activity.':'Listening… say the activity.'};
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;heard=t;out.textContent='“'+t.trim()+'”'};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')out.textContent='Microphone blocked. Allow it in your browser settings, or type instead.';else if(e.error==='no-speech')out.textContent='Didn’t hear anything. Tap and try again.'};
+  rec.onend=()=>{listening=null;btn.classList.remove('on');if(heard.trim())handle(heard,tapAt,mode)};
+  try{rec.start()}catch(e){out.textContent='Couldn’t start the mic. Type instead.'}
+}
+$('#mic').addEventListener('click',()=>listen('now'));
+$('#mic2').addEventListener('click',()=>listen('miss'));
+
+/* ---- start ---- */
+render();
+setInterval(()=>{tick();const sec=new Date().getSeconds();if(!S.editing&&sec===0)render();if(sec%30===0)funCheck()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();retryPending();funCheck()}});
+setTimeout(funCheck,1500);
+if(!S.cfg.name&&!ONE.on)setTimeout(()=>openSettings('Welcome. Add your name so your logs are labeled.'),300);
+if(!S.cfg.name&&ONE.on)setTimeout(()=>{if(!ONE.acct&&!S.cfg.name)openSettings('Welcome. Sign in with your LGT account so your day saves to the team folder.')},1200);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__atl={parseTimed,normTimes,funCheck,S};
+}
+</script>
+</body></html>
