@@ -158,7 +158,7 @@ dialog .in{padding:20px;display:grid;gap:14px}
 <dialog id="setDlg"><div class="in">
   <h2>Settings</h2>
   <label class="f">Your name<input id="setName" autocomplete="name" placeholder="First and last name"></label>
-  <div id="oneBox" class="hide"><div class="row"><b>OneDrive:</b><span class="small" id="oneState"></span></div><div class="row" style="margin-top:8px"><button id="oneSign" class="primary">Sign in with your LGT account</button><button id="oneOut">Sign out</button></div></div>
+  <div id="oneBox" class="hide"><div class="row"><b>OneDrive:</b><span class="small" id="oneState"></span></div><div class="row" style="margin-top:8px"><button id="oneSign" class="primary">Sign in with your LGT account</button><button id="oneTest">Test connection</button><button id="oneOut">Sign out</button></div><pre id="oneLog" class="small hide" style="white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:8px;margin:8px 0 0;font:13px/1.45 ui-monospace,Menlo,monospace"></pre></div>
   <label class="tog"><input type="checkbox" id="setFun"> Fun messages and nudges</label>
   <div class="row"><button id="setNotif">Also show them as phone notifications</button></div>
   <label class="f" id="toWrap">Email logs to (backup)<input id="setTo" type="email" inputmode="email"></label>
@@ -166,17 +166,13 @@ dialog .in{padding:20px;display:grid;gap:14px}
   <div class="row"><button class="primary" id="setSave">Save</button><button id="setAll">Export all my days</button><button id="setClose">Close</button></div>
 </div></dialog>
 
+<script src="config.js"></script>
 <script src="msal-browser.min.js"></script>
 <script>
 {
-/* ================= ADMIN SETUP: fill these in before hosting ================= */
-const CONFIG={
-  clientId:'0eabe0f6-b062-46f6-a2bf-f53be9e9dbff',      // Entra ID app registration "Application (client) ID"
-  tenantId:'7877e408-05c6-46cc-bf1e-7e03ed18f32c',      // Entra ID "Directory (tenant) ID" for lloydgage.com
-  folderLink:'https://lloydgage-my.sharepoint.com/:f:/r/personal/awells_lloydgage_com/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fawells%5Flloydgage%5Fcom%2FDocuments%2FLGT%20Activity%20Log&share=cgpoMQb8jmzDQrj1F9zLudBVEgUDHdvUNGkSjQFPwf6mT0Bhtw',    // Sharing link to the team OneDrive / SharePoint folder (people in LGT can edit)
-  emailTo:'awells@lloydgage.com'        // Backup address, e.g. 'timestudy@lloydgage.com'
-};
-/* ============================================================================ */
+/* Settings live in config.js so updates to this file never overwrite them. */
+const CONFIG=Object.assign({clientId:'',tenantId:'',folderLink:'',emailTo:''},window.ATL_CONFIG||{});
+for(const k in CONFIG)CONFIG[k]=String(CONFIG[k]||'').trim();
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -189,7 +185,7 @@ const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/360
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
 const title=s=>s.replace(/\s+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Po|Pos|Rma|Vmi|Erp|Dtc)\b/g,w=>w.toUpperCase());
 const PAL=['#1d2bd8','#e0602f','#0f8a6b','#b8338a','#c99a06','#4f6d8f','#7a4ce0','#2c9ac9','#8a5a2b','#d14a63'];
-const FIXED={'Breaks':'#9aa0b4','Order Processing':'#1d2bd8','Quoting':'#e0602f','Purchasing':'#0f8a6b','Customer Calls':'#b8338a','Email':'#c99a06','Meetings':'#7a4ce0','Warehouse':'#8a5a2b','Vending & Tool Crib':'#2c9ac9','Travel & Customer Visits':'#d14a63','Returns & Credits':'#4f6d8f','Admin':'#6b7d2a','Other':'#5d6270'};
+const FIXED={'Breaks':'#9aa0b4','Order Processing':'#1d2bd8','Quoting':'#e0602f','Purchasing':'#0f8a6b','Customer Calls':'#b8338a','Email':'#c99a06','Meetings':'#7a4ce0','Warehouse':'#8a5a2b','Vending & Tool Crib':'#2c9ac9','Travel & Customer Visits':'#d14a63','Returns & Credits':'#4f6d8f','Admin':'#6b7d2a','Projects & Development':'#0b6e99','IT Support':'#8f3f9e','Other':'#5d6270'};
 const colorOf=c=>{if(FIXED[c])return FIXED[c];let h=0;for(const x of String(c))h=(h*31+x.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 
 /* ---- storage (this phone) ---- */
@@ -206,18 +202,20 @@ const END_RX=/\b(head(ing)?|go(ing)?) home\b|\bend (of )?(my |the )?day\b|\bcloc
 const RULES=[
  ['Breaks',/\b(lunch|break|restroom|bathroom|coffee)\b/],
  ['Order Processing',/\b(orders?|order entry|processing|backorders?|invoic\w*)\b/],
- ['Quoting',/\b(quot\w*|pricing|price check|bids?)\b/],
+ ['Quoting',/\b(quot\w*|pricing|price check|bids?|specials?)\b/],
  ['Purchasing',/\b(purchas\w*|p\.?\s?o\.?s?|buying|vendor|supplier|expedit\w*)\b/],
  ['Customer Calls',/\b(calls?|phone|calling|voicemail)\b/],
  ['Email',/\b(e-?mails?|inbox|outlook)\b/],
  ['Meetings',/\b(meeting|huddle|1 on 1|one on one|review|training)\b/],
+ ['Projects & Development',/\b(develop\w*|application|app|programming|automations?|projects?|qb ?1|qb one|atom8|coding|dashboard|integrations?|scorecard|sow|scope)\b/],
  ['Warehouse',/\b(pick\w*|pack\w*|ship\w*|receiv\w*|put ?away|inventory|cycle count|stock\w*)\b/],
  ['Vending & Tool Crib',/\b(vending|crib|restock\w*|vmi|consign\w*|dtc|machine fill)\b/],
  ['Travel & Customer Visits',/\b(driving|drive|travel\w*|visit\w*|on site|delivery|deliver\w*)\b/],
  ['Returns & Credits',/\b(returns?|rma|credits?|warranty)\b/],
- ['Admin',/\b(admin|filing|reports?|paperwork|spreadsheet|data entry)\b/]
+ ['IT Support',/\b(tickets?|authenticator|password|log ?in|access issues?|server|computer|laptop|printer|iscorp|mfa|vpn|it support|tech support|connection issues?|tokens?|scheduled tasks?)\b/],
+ ['Admin',/\b(admin|desk|clean ?up|cleaning|filing|reports?|paperwork|spreadsheet|data entry)\b/]
 ];
-function clean(raw){return raw.trim().replace(/[.!?,]+$/,'').replace(/^(ok(ay)?|um+|uh+|so|now|alright)\b[\s,]*/i,'').replace(/^(i'?m|i am|we'?re|i was|we were|was)\s+/i,'').replace(/^(now\s+)?(starting( on)?|start|started|switching to|switched to|working on|worked on|going to|went to|heading to|doing|did|back to)\s+/i,'').trim()}
+function clean(raw){return raw.trim().replace(/[.!?,]+$/,'').replace(/^((ok(ay)?|um+|uh+|so|now|alright|yeah|yep|yes|and|then)\b[\s,]*)+/i,'').replace(/^(i'?m|i am|we'?re|i was|we were|was)\s+/i,'').replace(/^(now\s+)?(starting( on)?|start|started|switching to|switched to|working on|worked on|going to|went to|heading to|doing|did|back to)\s+/i,'').trim()}
 function categorize(text){const t=text.toLowerCase();for(const [c,rx] of RULES)if(rx.test(t))return c;return 'Other'}
 function resolve(raw){
   const low=raw.toLowerCase().trim();
@@ -411,13 +409,33 @@ if(ONE.on){
     ONE.acct=(res&&res.account)||ONE.app.getAllAccounts()[0]||null;
     if(ONE.acct&&!S.cfg.name&&ONE.acct.name){S.cfg.name=ONE.acct.name;LS.set('atl-cfg',S.cfg)}
     render();retryPending();
-  }).catch(e=>{console.warn(e)});
+  }).catch(e=>{ONE.loginErr=e;console.warn(e);render()});
 }
+function clearStuck(){try{for(const st of [sessionStorage,localStorage])for(let i=st.length-1;i>=0;i--){const k=st.key(i);if(k&&k.includes('interaction.status'))st.removeItem(k)}}catch(e){}}
+async function redirect(fn){try{await fn()}catch(e){if(e&&e.errorCode==='interaction_in_progress'){clearStuck();await fn()}else throw e}}
 async function token(interactive){
   await ONE.ready;
-  if(!ONE.acct){if(interactive){await ONE.app.loginRedirect({scopes:SCOPES});}return null}
+  if(!ONE.acct){if(interactive){await redirect(()=>ONE.app.loginRedirect({scopes:SCOPES,prompt:'select_account'}))}return null}
   try{return (await ONE.app.acquireTokenSilent({scopes:SCOPES,account:ONE.acct})).accessToken}
-  catch(e){if(interactive){await ONE.app.acquireTokenRedirect({scopes:SCOPES,account:ONE.acct})}return null}
+  catch(e){ONE.lastErr=e;if(interactive){await redirect(()=>ONE.app.acquireTokenRedirect({scopes:SCOPES,account:ONE.acct}))}return null}
+}
+async function gFail(r,step){let j={};try{j=await r.json()}catch(e){}const e=new Error(step);e.step=step;e.status=r.status;e.detail=(j.error&&(j.error.code+': '+j.error.message))||'';throw e}
+function friendly(e){
+  if(!e)return 'Unknown problem.';
+  if(e.message==='signin')return 'Not signed in yet. Open Settings and sign in with your LGT account.';
+  if(e.message==='not set up')return 'OneDrive isn’t set up in config.js yet.';
+  if(e.errorCode)return 'Microsoft sign-in problem: '+e.errorCode+(e.errorMessage?' — '+String(e.errorMessage).split('\n')[0].slice(0,220):'');
+  if(e.name==='TypeError')return 'Couldn’t reach Microsoft (no connection, or blocked by the network).';
+  const d=e.detail?' ['+e.detail.slice(0,220)+']':'';
+  if(e.step==='folder'){
+    if(e.status===401||e.status===403)return 'Your account can’t open the shared folder ('+e.status+'). Check that the link is shared with People in Lloyd Gage & Tool and that admin consent was granted for Files.ReadWrite.All.'+d;
+    return 'The folder link in config.js wasn’t recognized ('+e.status+'). Copy the folder’s link again and paste it into config.js.'+d;
+  }
+  if(e.step==='upload'){
+    if(e.status===403)return 'You can see the folder but can’t save into it (403). The share link needs “Can edit”.'+d;
+    return 'Saving the file failed ('+e.status+').'+d;
+  }
+  return String(e.message||e).slice(0,240);
 }
 async function uploadDay(d,interactive){
   if(!ONE.on)throw new Error('not set up');
@@ -426,11 +444,11 @@ async function uploadDay(d,interactive){
   if(!tgt||tgt.link!==CONFIG.folderLink){
     const enc='u!'+btoa(unescape(encodeURIComponent(CONFIG.folderLink))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-');
     const r=await fetch('https://graph.microsoft.com/v1.0/shares/'+enc+'/driveItem',{headers:{Authorization:'Bearer '+tk}});
-    if(!r.ok)throw new Error('folder '+r.status);
+    if(!r.ok)await gFail(r,'folder');
     const it=await r.json();tgt={link:CONFIG.folderLink,drive:it.parentReference.driveId,id:it.id};LS.set('atl-folder',tgt);
   }
   const r=await fetch(`https://graph.microsoft.com/v1.0/drives/${encodeURIComponent(tgt.drive)}/items/${encodeURIComponent(tgt.id)}:/${encodeURIComponent(fname(d))}:/content`,{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'text/csv'},body:csv(rowsOf(d))});
-  if(!r.ok){if(r.status===404)LS.set('atl-folder',null);throw new Error('upload '+r.status)}
+  if(!r.ok){LS.set('atl-folder',null);await gFail(r,'upload')}
   d.sentAt=Date.now();d.sentVia='to OneDrive';d.pending=false;d.sendError='';save();render();
 }
 async function autoSend(d,fromTap){
@@ -439,7 +457,7 @@ async function autoSend(d,fromTap){
     try{await uploadDay(d,!!fromTap||!ONE.acct);return}
     catch(e){
       const m=String(e.message||e);
-      d.sendError=m==='signin'?'Waiting for sign-in, then it uploads.':navigator.onLine?'Upload failed ('+m+'). It will retry next time you open the app.':'No connection. It will upload when you’re back online.';
+      d.sendError=m==='signin'?'Waiting for sign-in, then it uploads.':!navigator.onLine?'No connection. It will upload when you’re back online.':'Upload didn’t work: '+friendly(e);
       save();render();if(m==='signin')return;
     }
   }
@@ -463,7 +481,7 @@ function openSend(d){
   if(!$('#sendDlg').open)$('#sendDlg').showModal();
 }
 function markSent(via){if(!sending)return;sending.sentAt=Date.now();sending.sentVia=via;sending.pending=false;save();render()}
-$('#sOne').addEventListener('click',async()=>{$('#sMsg').textContent='Uploading…';try{await uploadDay(sending,true);$('#sMsg').textContent='Saved to the team folder.'}catch(e){$('#sMsg').textContent=e.message==='signin'?'Opening Microsoft sign-in…':'Upload failed. Try Email instead.'}});
+$('#sOne').addEventListener('click',async()=>{$('#sMsg').textContent='Uploading…';try{await uploadDay(sending,true);$('#sMsg').textContent='Saved to the team folder.'}catch(e){$('#sMsg').textContent=e.message==='signin'?'Opening Microsoft sign-in…':'Upload didn’t work: '+friendly(e)+' You can use Email for today.'}});
 $('#sEmail').addEventListener('click',()=>{
   const d=sending,body='TIMELOG v1\n'+csv(rowsOf(d),['date','person','device','start','end','minutes','activity','category','entry'])+'\nEND TIMELOG';
   location.href='mailto:'+encodeURIComponent(S.cfg.to||'')+'?subject='+encodeURIComponent('Time log - '+S.cfg.name+' - '+d.date)+'&body='+encodeURIComponent(body);
@@ -546,12 +564,25 @@ function openSettings(note){
   $('#setName').value=S.cfg.name;$('#setTo').value=S.cfg.to;$('#setFun').checked=S.cfg.fun!==false;
   const np=('Notification' in window)?Notification.permission:'none';$('#setNotif').classList.toggle('hide',np==='none'||np==='granted');
   $('#oneBox').classList.toggle('hide',!ONE.on);
-  if(ONE.on){$('#oneState').textContent=ONE.acct?'Connected as '+(ONE.acct.username||ONE.acct.name):'Not signed in';$('#oneSign').classList.toggle('hide',!!ONE.acct);$('#oneOut').classList.toggle('hide',!ONE.acct)}
+  if(ONE.on){$('#oneState').textContent=ONE.acct?'Connected as '+(ONE.acct.username||ONE.acct.name):(ONE.loginErr?'Sign-in failed: '+friendly(ONE.loginErr):'Not signed in');$('#oneSign').classList.toggle('hide',!!ONE.acct);$('#oneOut').classList.toggle('hide',!ONE.acct)}
   $('#setInfo').textContent=note||(Object.keys(S.days).length+' days and '+Object.keys(S.acts).length+' activity names saved on this phone.');
   if(!$('#setDlg').open)$('#setDlg').showModal();
 }
 $('#setBtn').addEventListener('click',()=>openSettings());
 $('#oneSign').addEventListener('click',()=>{S.cfg.name=$('#setName').value.trim()||S.cfg.name;LS.set('atl-cfg',S.cfg);token(true)});
+$('#oneTest').addEventListener('click',async()=>{
+  const log=$('#oneLog');log.classList.remove('hide');const L=[];const out=t=>{L.push(t);log.textContent=L.join('\n')};
+  out('1. Settings in config.js: '+(CONFIG.clientId&&CONFIG.tenantId&&CONFIG.folderLink?'OK':'MISSING '+['clientId','tenantId','folderLink'].filter(k=>!CONFIG[k]).join(', ')));
+  if(!ONE.on){out('   Fix config.js, upload it to GitHub, then reopen the app.');return}
+  await ONE.ready;
+  if(ONE.loginErr)out('   Last sign-in error: '+friendly(ONE.loginErr));
+  out('2. Signed in: '+(ONE.acct?'OK — '+(ONE.acct.username||ONE.acct.name):'NO — tap “Sign in with your LGT account”'));
+  if(!ONE.acct)return;
+  let tk=null;try{tk=(await ONE.app.acquireTokenSilent({scopes:SCOPES,account:ONE.acct})).accessToken;out('3. Permission token: OK')}catch(e){out('3. Permission token: FAILED — '+friendly(e)+'\n   Tap Sign in again; if this repeats, admin consent may be missing.');return}
+  const enc='u!'+btoa(unescape(encodeURIComponent(CONFIG.folderLink))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-');
+  let it;try{const r=await fetch('https://graph.microsoft.com/v1.0/shares/'+enc+'/driveItem',{headers:{Authorization:'Bearer '+tk}});if(!r.ok)await gFail(r,'folder');it=await r.json();out('4. Shared folder: OK — “'+it.name+'”'+(it.folder?'':' (WARNING: that link is a file, not a folder)'))}catch(e){out('4. Shared folder: FAILED — '+friendly(e));return}
+  try{const r=await fetch(`https://graph.microsoft.com/v1.0/drives/${encodeURIComponent(it.parentReference.driveId)}/items/${encodeURIComponent(it.id)}:/${encodeURIComponent('_connection-test_'+slug(S.cfg.name||'me')+'.txt')}:/content`,{method:'PUT',headers:{Authorization:'Bearer '+tk,'Content-Type':'text/plain'},body:'Connection test from LGT Activity Log at '+new Date().toString()});if(!r.ok)await gFail(r,'upload');out('5. Save a test file: OK — everything works. (You can delete _connection-test files.)');LS.set('atl-folder',{link:CONFIG.folderLink,drive:it.parentReference.driveId,id:it.id})}catch(e){out('5. Save a test file: FAILED — '+friendly(e))}
+});
 $('#oneOut').addEventListener('click',async()=>{await ONE.ready;const a=ONE.acct;ONE.acct=null;try{await ONE.app.clearCache({account:a})}catch(e){}openSettings('Signed out.');render()});
 $('#setNotif').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();$('#setInfo').textContent=r==='granted'?'Notifications on. They show when the app is open in the background.':'Notifications are off for this app.';$('#setNotif').classList.toggle('hide',r==='granted')}catch(e){}});
 $('#setSave').addEventListener('click',()=>{S.cfg.fun=$('#setFun').checked;S.cfg.name=$('#setName').value.trim();S.cfg.to=$('#setTo').value.trim();LS.set('atl-cfg',S.cfg);render();if(S.cfg.name)$('#setDlg').close();else $('#setName').focus()});
@@ -588,7 +619,7 @@ setTimeout(funCheck,1500);
 if(!S.cfg.name&&!ONE.on)setTimeout(()=>openSettings('Welcome. Add your name so your logs are labeled.'),300);
 if(!S.cfg.name&&ONE.on)setTimeout(()=>{if(!ONE.acct&&!S.cfg.name)openSettings('Welcome. Sign in with your LGT account so your day saves to the team folder.')},1200);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__atl={parseTimed,normTimes,funCheck,S};
+window.__atl={parseTimed,normTimes,funCheck,S,categorize,clean};
 }
 </script>
 </body></html>

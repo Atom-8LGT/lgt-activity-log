@@ -22,13 +22,15 @@ Upload every file in this folder together, for example to GitHub Pages, Azure St
 The address must match the Redirect URI from step 2 exactly, including the trailing slash.
 
 ## 4. Fill in the settings
-Open `index.html` and fill in the CONFIG block at the top of the script:
+Open `config.js` and fill in the four values (keep the single quotes and commas):
 ```
-clientId:   '…',
-tenantId:   '…',
-folderLink: 'https://lloydgage-my.sharepoint.com/…',
-emailTo:    'timestudy@lloydgage.com'   // backup only
+  clientId:   '…',
+  tenantId:   '…',
+  folderLink: 'https://lloydgage-my.sharepoint.com/:f:/…',
+  emailTo:    'timestudy@lloydgage.com'
 ```
+App updates only replace index.html, so your settings in config.js stay put.
+To check everything works: Settings → **Test connection**. It runs each step and says exactly which one fails.
 Logo and icons are already included (logo.png, icon-192.png, icon-512.png).
 Fun messages: everyone can turn them off under Settings. They pop up whenever the app is open. On Android they can also show as notifications while the app is open in the background.
 If you change index.html after people install the app, raise the VERSION in sw.js (atl-v2 → atl-v3) so phones pick up the update.
